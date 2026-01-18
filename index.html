@@ -5,180 +5,169 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>nolガチャ</title>
     <style>
-        /* /* 1. 画面全体の配置：ど真ん中に固定 */
-body, html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #f8f9fa;
-  font-family: sans-serif;
-}
+        /* 1. 画面全体の配置 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8f9fa;
+            font-family: sans-serif;
+        }
 
-/* 2. 外枠：1枚目の画像のような迫力あるサイズ感 */
-.container {
-  width: 95%;          /* 画面の横幅を広く使う */
-  max-width: 500px;    /* PCで見ても大きすぎない上限 */
-  padding: 10px;
-  box-sizing: border-box;
-}
+        .container {
+            width: 95%;
+            max-width: 500px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
 
-/* 3. ガチャ本体（白いカード部分） */
-#gacha-machine {
-  background: white;
-  padding: 40px 20px;
-  border-radius: 30px;
-  box-shadow: 0 20px 45px rgba(0,0,0,0.12);
-  text-align: center;
-}
+        #gacha-machine {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 30px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+            text-align: center;
+        }
 
-/* 4. 「結果発表！」などのテキスト */
-#status {
-  font-size: 2.2rem !important; /* 1枚目の画像に近いサイズ感 */
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 25px;
-  min-height: 2.8rem;
-}
+        #status {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            min-height: 2.8rem;
+        }
 
-/* 5. 結果を表示するグレーの箱（サイズアップ） */
-#result-box {
-  background: #f0f2f5;
-  border-radius: 20px;
-  min-height: 200px;    /* 以前より少し高くして改行に対応 */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 35px;
-  padding: 20px;        /* 文字が壁にぶつからないよう余白を確保 */
-  box-sizing: border-box;
-}
+        #result-box {
+            background: #f0f2f5;
+            border-radius: 20px;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 35px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
 
-/* 6. 【重要】おみくじ結果のはみ出し防止設定 */
-#result {
-  font-size: 2.0rem !important; /* 基本は大きく */
-  font-weight: bold;
-  margin: 0;
-  width: 100%;
-  line-height: 1.3;
-  
-  /* 長い文字を枠内で折り返す設定 */
-  word-wrap: break-word;        
-  overflow-wrap: break-word;    
-  display: block;
-  
-  /* 日本語の改行を自然にする設定 */
-  word-break: break-all;
-}
+        #result {
+            font-size: 2.0rem;
+            font-weight: bold;
+            margin: 0;
+            width: 100%;
+            line-height: 1.3;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            display: block;
+            word-break: break-all;
+        }
 
-/* 7. ガチャを回すボタン：ピンク・角丸を完全固定 */
-#gacha-btn {
-  display: block;
-  width: 100%;
-  padding: 22px !important;    /* 1枚目の画像のような厚み */
-  font-size: 2rem !important;  /* 文字も大きく */
-  font-weight: bold !important;
-  background-color: #ff5e78 !important; 
-  color: white !important;
-  border: none !important;
-  border-radius: 100px !important; 
-  cursor: pointer;
-  box-shadow: 0 7px 0 #d43f56 !important;
-  transition: all 0.2s;
-  appearance: none;
-  -webkit-appearance: none;
-}
+        #gacha-btn {
+            display: block;
+            width: 100%;
+            padding: 22px;
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #ff5e78;
+            color: white;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #d43f56;
+            transition: all 0.2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
 
-/* ボタンを押した瞬間の動き */
-#gacha-btn:active {
-  transform: translateY(5px);
-  box-shadow: none !important;
-}
+        #gacha-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
 
-/* 抽選中のボタン */
-#gacha-btn:disabled {
-  background-color: #ffadb9 !important;
-  box-shadow: none !important;
-}
- */
+        #gacha-btn:disabled {
+            background-color: #ffadb9;
+            box-shadow: none;
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 
+    <div class="container">
+        <div id="gacha-machine">
+            <p id="status">運試しをしよう！</p>
+            <div id="result-box">
+                <h1 id="result">？</h1>
+            </div>
+            <button id="gacha-btn">ガチャを回す</button>
+        </div>
+    </div>
+
     <script>
-        /* const btn = document.getElementById('gacha-btn');
-const resultDisp = document.getElementById('result');
-const status = document.getElementById('status');
+        const btn = document.getElementById('gacha-btn');
+        const resultDisp = document.getElementById('result');
+        const statusDisp = document.getElementById('status');
 
-// 【設定エリア】ここにおみくじの結果と確率を好きなだけ追加できます
-const gachaList = [
-    { name: "✨️✨300,000no✨✨", weight: 1 },   // 1%
-{ name: "天体望遠鏡セット", weight: 1 }, // 1%
-  { name: "○○屋フルーツジュース、ゼリー詰め合わせ", weight: 1 }, // 1%
-{ name: "BBQセット(グリル等一式)", weight: 1 },    // 1%
-{ name: "等身大「のーどちゃん」ぬいぐるみ", weight: 1 },    // 1%
-  { name: "✨100,000nol✨", weight: 3 },    // 3%
-  { name: "✨50,000nol✨", weight: 5 },    // 5%
-  { name: "✨30,000nol✨", weight: 7 },    // 7%
- { name: "ハーゲンダッツアイスセット(6個入り)", weight: 7 },    // 7%
-  { name: "10,000nol", weight: 8 },    // 8%
-  { name: "光るキーホルダー「のーどちゃん」", weight: 10 },    // 10%
-{ name: "「のーどちゃん」サブレ", weight: 15 },        // 15%
-  { name: "5,000nol", weight: 10 },    // 10%
-{ name: "1,000nol", weight: 3 },    // 3%
-{ name: "真新しい雑巾", weight: 4 },    // 4%
-    { name: "ポケットティッシュ", weight: 23 },    // 23%
-];
+        const gachaList = [
+            { name: "✨️✨300,000nol✨✨", weight: 1 },
+            { name: "天体望遠鏡セット", weight: 1 },
+            { name: "○○屋フルーツジュース、ゼリー詰め合わせ", weight: 1 },
+            { name: "BBQセット(グリル等一式)", weight: 1 },
+            { name: "等身大「のーどちゃん」ぬいぐるみ", weight: 1 },
+            { name: "✨100,000nol✨", weight: 3 },
+            { name: "✨50,000nol✨", weight: 5 },
+            { name: "✨30,000nol✨", weight: 7 },
+            { name: "ハーゲンダッツアイスセット(6個入り)", weight: 7 },
+            { name: "10,000nol", weight: 8 },
+            { name: "光るキーホルダー「のーどちゃん」", weight: 10 },
+            { name: "「のーどちゃん」サブレ", weight: 15 },
+            { name: "5,000nol", weight: 10 },
+            { name: "1,000nol", weight: 3 },
+            { name: "真新しい雑巾", weight: 4 },
+            { name: "ポケットティッシュ", weight: 23 },
+        ];
 
-btn.onclick = function() {
-  btn.disabled = true;
-  status.innerText = "抽選中...";
-  resultDisp.className = "shake";
+        btn.onclick = function() {
+            btn.disabled = true;
+            statusDisp.innerText = "抽選中...";
+            resultDisp.innerText = "⏳";
 
-  // スロット演出（リストからランダムに表示）
-  const shuffle = setInterval(() => {
-    resultDisp.innerText = gachaList[Math.floor(Math.random() * gachaList.length)].name;
-  }, 50);
+            // スロット演出
+            const shuffle = setInterval(() => {
+                resultDisp.innerText = gachaList[Math.floor(Math.random() * gachaList.length)].name;
+            }, 50);
 
-  setTimeout(() => {
-    clearInterval(shuffle);
-    resultDisp.classList.remove("shake");
+            setTimeout(() => {
+                clearInterval(shuffle);
 
-    // --- 確率に基づいた抽選ロジック ---
-    const totalWeight = gachaList.reduce((sum, item) => sum + item.weight, 0); // 重みの合計
-    let randomNum = Math.random() * totalWeight; // 合計値の中で乱数を作成
-    
-    let selectedItem = null;
-    for (const item of gachaList) {
-      if (randomNum < item.weight) {
-        selectedItem = item;
-        break;
-      }
-      randomNum -= item.weight;
-    }
-    // ------------------------------
+                // 確率抽選ロジック
+                const totalWeight = gachaList.reduce((sum, item) => sum + item.weight, 0);
+                let randomNum = Math.random() * totalWeight;
+                
+                let selectedItem = gachaList[gachaList.length - 1]; // 予備
+                for (const item of gachaList) {
+                    if (randomNum < item.weight) {
+                        selectedItem = item;
+                        break;
+                    }
+                    randomNum -= item.weight;
+                }
 
-    // 結果の表示
-    resultDisp.innerText = selectedItem.name;
-    status.innerText = "結果発表！";
+                // 結果の表示
+                resultDisp.innerText = selectedItem.name;
+                statusDisp.innerText = "結果発表！";
 
-    // SSR（✨️✨300,000nol✨✨）演出
-    if (selectedItem.name.includes("✨️✨300,000nol✨✨")) {
-      resultDisp.className = "ssr";
-      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-    } else if (selectedItem.name.includes("✨100,000nol✨")) {
-      resultDisp.className = "sr";
-    } else {
-      resultDisp.className = "";
-    }
+                // 当たり演出
+                if (selectedItem.name.includes("300,000nol")) {
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                }
 
-    btn.disabled = false;
-  }, 1500);
-};
- */
+                btn.disabled = false;
+            }, 1500);
+        };
     </script>
 </body>
 </html>
